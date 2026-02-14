@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Be My Valentine?</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(-45deg, #ff9a9e, #fad0c4, #ffdde1, #fbc2eb);
+            background-size: 400% 400%;
+            animation: gradientBG 8s ease infinite;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        h1 {
+            font-size: 28px;
+            padding: 0 20px;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 20px;
+            margin: 15px;
+            border: none;
+            border-radius: 12px;
+            transition: transform 0.2s ease;
+        }
+
+        #yesBtn {
+            background: #ff4d6d;
+            color: white;
+        }
+
+        #noBtn {
+            background: #333;
+            color: white;
+            position: absolute;
+        }
+
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Will you be my Valentine? ❤️</h1>
+
+    <button id="yesBtn">Yes</button>
+    <button id="noBtn">No</button>
+
+    <canvas id="confetti"></canvas>
+
+<script>
+let scale = 1;
+const yesBtn = document.getElementById("yesBtn");
+const noBtn = document.getElementById("noBtn");
+const canvas = document.getElementById("confetti");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+function yesClicked() {
+    document.body.innerHTML = "<h1>thank you shoti baby, i love youu😘</h1>";
+    startConfetti();
+}
+
+function moveButton() {
+    // Vibrate phone
+    if (navigator.vibrate) navigator.vibrate(150);
+
+    // Grow YES button slightly
+    scale += 0.08;
+    yesBtn.style.transform = `scale(${scale})`;
+
+    // Controlled movement (not too far)
+    const currentX = noBtn.offsetLeft || window.innerWidth / 2;
+    const currentY = noBtn.offsetTop || window.innerHeight / 2;
+
+    const moveX = (Math.random() - 0.5) * 150;
+    const moveY = (Math.random() - 0.5) * 150;
+
+    let newX = currentX + moveX;
+    let newY = currentY + moveY;
+
+    // Keep inside screen
+    newX = Math.max(0, Math.min(window.innerWidth - 100, newX));
+    newY = Math.max(0, Math.min(window.innerHeight - 50, newY));
+
+    noBtn.style.left = newX + "px";
+    noBtn.style.top = newY + "px";
+}
+
+noBtn.addEventListener("touchstart", function(e) {
+    e.preventDefault();
+    moveButton();
+});
+noBtn.addEventListener("click", moveButton);
+yesBtn.addEventListener("click", yesClicked);
+
+// CONFETTI
+let pieces = [];
+
+function startConfetti() {
+    for (let i = 0; i < 150; i++) {
+        pieces.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            r: Math.random() * 6 + 4,
+            d: Math.random() * 150,
+            color: "hsl(" + Math.random() * 360 + ",100%,50%)",
+            tilt: Math.random() * 10 - 10
+        });
+    }
+    animateConfetti();
+}
+
+function animateConfetti() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    for (let i = 0; i < pieces.length; i++) {
+        let p = pieces[i];
+        ctx.beginPath();
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x, p.y, p.r, p.r);
+        ctx.fill();
+
+        p.y += 2;
+        if (p.y > canvas.height) {
+            p.y = 0;
+            p.x = Math.random() * canvas.width;
+        }
+    }
+
+    requestAnimationFrame(animateConfetti);
+}
+</script>
+
+</body>
+</html>
